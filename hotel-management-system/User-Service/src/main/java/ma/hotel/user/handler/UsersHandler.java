@@ -355,6 +355,14 @@ System.out.println("URI : " + exchange.getRequestURI());
         ReactivateUserRequest request =
             objectMapper.readValue(input, ReactivateUserRequest.class);
 
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new IllegalArgumentException("L'email est obligatoire.");
+        }
+
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Le mot de passe est obligatoire.");
+        }
+
         userService.activateUser(
             request.getEmail(),
             request.getPassword()

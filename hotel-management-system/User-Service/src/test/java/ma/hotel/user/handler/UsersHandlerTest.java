@@ -4,7 +4,6 @@ import ma.hotel.user.service.UserService;
 import ma.hotel.user.model.User;
 import ma.hotel.user.dto.UpdateUserRequest;
 import ma.hotel.user.dto.UserResponse;
-import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +24,6 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
-import ma.hotel.user.dto.UserResponse;
 import ma.hotel.user.model.Role;
 import ma.hotel.user.model.UserStatus;
 import com.sun.net.httpserver.HttpExchange;
@@ -656,6 +654,158 @@ void shouldReturn400WhenReactivationPasswordIsIncorrect() throws IOException {
     String response = responseBody.toString(StandardCharsets.UTF_8);
 
     assertTrue(response.contains("Email ou mot de passe incorrect."));
+}
+
+@Test
+void shouldReturn400WhenJsonIsInvalidDuringReactivation()
+        throws IOException {
+
+    // 1. Préparer un JSON invalide (virgule manquante)
+    String jsonRequest = """
+        {
+            "email": "badr@example.com"
+            "password": "password123"
+        }
+        """;
+
+    // 2. Simuler une requête HTTP POST
+    when(exchange.getRequestMethod()).thenReturn("POST");
+    when(exchange.getRequestURI())
+            .thenReturn(URI.create("/users/reactivate"));
+
+    // 3. Simuler le corps de la requête
+    when(exchange.getRequestBody()).thenReturn(
+        new ByteArrayInputStream(
+            jsonRequest.getBytes(StandardCharsets.UTF_8)
+        )
+    );
+
+    // 4. Exécuter le handler
+    usersHandler.handle(exchange);
+
+    // 5. Vérifier le statut HTTP 400
+    verify(exchange).sendResponseHeaders(eq(400), anyLong());
+
+    // 6. Vérifier le message d'erreur
+    String response = responseBody.toString(StandardCharsets.UTF_8);
+    assertTrue(response.contains("JSON invalide"));
+
+    // 7. Vérifier que le service n'a pas été appelé
+    verify(userService, never()).activateUser(
+        anyString(),
+        anyString()
+    );
+}
+
+@Test
+void shouldReturn500WhenUnexpectedExceptionOccursDuringReactivation()
+        throws IOException {
+
+    // 1. Préparer un JSON valide
+    String jsonRequest = """
+        {
+            "email": "badr@example.com",
+            "password": "password123"
+        }
+        """;
+
+    // 2. Simuler la requête HTTP
+    when(exchange.getRequestMethod()).thenReturn("POST");
+    when(exchange.getRequestURI())
+            .thenReturn(URI.create("/users/reactivate"));
+
+    // 3. Simuler le corps de la requête
+    when(exchange.getRequestBody()).thenReturn(
+        new ByteArrayInputStream(
+            jsonRequest.getBytes(StandardCharsets.UTF_8)
+        )
+    );
+
+    // 4. Simuler une erreur inattendue
+    doThrow(new RuntimeException("Erreur inattendue"))
+            .when(userService)
+            .activateUser("badr@example.com", "password123");
+
+    // 5. Exécuter le Handler
+    usersHandler.handle(exchange);
+
+    // 6. Vérifier le statut HTTP 500
+    verify(exchange).sendResponseHeaders(eq(500), anyLong());
+
+    // 7. Vérifier le message d'erreur
+    String response = responseBody.toString(StandardCharsets.UTF_8);
+    assertTrue(response.contains("Erreur interne du serveur"));
+
+    // 8. Vérifier que le service a été appelé
+    verify(userService, times(1))
+            .activateUser("badr@example.com", "password123");
+}
+@Test
+void shouldReturn400WhenEmailIsMissingDuringReactivation()
+        throws IOException {
+
+    // 1. Préparer un JSON sans email
+    String jsonRequest = """
+        {
+            "password": "password123"
+        }
+        """;
+
+    // 2. Simuler la requête HTTP
+    when(exchange.getRequestMethod()).thenReturn("POST");
+    when(exchange.getRequestURI())
+            .thenReturn(URI.create("/users/reactivate"));
+
+    // 3. Simuler le corps de la requête
+    when(exchange.getRequestBody()).thenReturn(
+        new ByteArrayInputStream(
+            jsonRequest.getBytes(StandardCharsets.UTF_8)
+        )
+    );
+
+    // 4. Exécuter le Handler
+    usersHandler.handle(exchange);
+
+    // 5. Vérifier le statut HTTP 400
+    verify(exchange).sendResponseHeaders(eq(400), anyLong());
+
+    // 6. Vérifier que le service n'a pas été appelé
+    verify(userService, never())
+            .activateUser(anyString(), anyString());
+}
+
+@Test
+void shouldReturn400WhenPasswordIsMissingDuringReactivation()
+        throws IOException {
+
+    // 1. Préparer un JSON sans mot de passe
+    String jsonRequest = """
+        {
+            "email": "badr@example.com"
+        }
+        """;
+
+    // 2. Simuler la requête HTTP
+    when(exchange.getRequestMethod()).thenReturn("POST");
+    when(exchange.getRequestURI())
+            .thenReturn(URI.create("/users/reactivate"));
+
+    // 3. Simuler le corps de la requête
+    when(exchange.getRequestBody()).thenReturn(
+        new ByteArrayInputStream(
+            jsonRequest.getBytes(StandardCharsets.UTF_8)
+        )
+    );
+
+    // 4. Exécuter le Handler
+    usersHandler.handle(exchange);
+
+    // 5. Vérifier le statut HTTP 400
+    verify(exchange).sendResponseHeaders(eq(400), anyLong());
+
+    // 6. Vérifier que le service n'a pas été appelé
+    verify(userService, never())
+            .activateUser(anyString(), anyString());
 }
 
 

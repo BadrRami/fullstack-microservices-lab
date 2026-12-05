@@ -1,0 +1,15 @@
+ma\hotel\user\Main.class
+ma\hotel\user\dto\UpdateUserRequest.class
+ma\hotel\user\security\PasswordEncoder.class
+ma\hotel\user\DatabaseConnectionTest.class
+ma\hotel\user\UserDAOTest.class
+ma\hotel\user\dao\UserDAO.class
+ma\hotel\user\dto\RegisterUserRequest.class
+ma\hotel\user\model\Role.class
+ma\hotel\user\dto\UserResponse.class
+ma\hotel\user\config\DatabaseConnection.class
+ma\hotel\user\model\User.class
+ma\hotel\user\dto\ReactivateUserRequest.class
+ma\hotel\user\model\UserStatus.class
+ma\hotel\user\service\UserService.class
+ma\hotel\user\handler\UsersHandler.class
