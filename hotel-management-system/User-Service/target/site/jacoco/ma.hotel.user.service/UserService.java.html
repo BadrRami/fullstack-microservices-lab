@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">ma.hotel.user.service</a> &gt; <span class="el_source">UserService.java</span></div><h1>UserService.java</h1><pre class="source lang-java linenums">package ma.hotel.user.service;
+
+import ma.hotel.user.model.User;
+import ma.hotel.user.model.UserStatus;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+
+import ma.hotel.user.dto.UserResponse;
+import ma.hotel.user.model.Role;
+import ma.hotel.user.dto.UpdateUserRequest;
+import ma.hotel.user.dao.UserDAO;
+
+import ma.hotel.user.security.PasswordEncoder;
+public class UserService {
+
+    private final UserDAO userDAO;
+private final PasswordEncoder passwordEncoder;
+
+// Constructeur utilisé par l'application
+public UserService() {
+<span class="nc" id="L24">    this(new UserDAO());</span>
+<span class="nc" id="L25">}</span>
+
+// Constructeur utilisé notamment pour les tests
+<span class="fc" id="L28">public UserService(UserDAO userDAO) {</span>
+<span class="fc" id="L29">    this.userDAO = userDAO;</span>
+<span class="fc" id="L30">    this.passwordEncoder = new PasswordEncoder();</span>
+<span class="fc" id="L31">}</span>
+
+    public List&lt;UserResponse&gt; getAllUsers() {
+<span class="nc" id="L34">        List&lt;User&gt; users = userDAO.findAll();</span>
+<span class="nc" id="L35">        return toUserResponseList(users);</span>
+    }
+
+    public UserResponse getUserById(Long id) {
+
+<span class="nc" id="L40">        User user = userDAO.findById(id);</span>
+
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (user == null) {</span>
+<span class="nc" id="L43">            return null;</span>
+        }
+
+<span class="nc" id="L46">        return toUserResponse(user);</span>
+    }
+
+    public boolean emailExists(String email) {
+<span class="fc" id="L50">        return userDAO.existsByEmail(email);</span>
+    }
+
+    public User registerUser(String firstName,String lastName,String email,
+        String password,String phone) {
+
+        // 1. Vérifier les champs obligatoires
+<span class="pc bpc" id="L57" title="3 of 6 branches missed.">        if (firstName == null || firstName.isBlank()</span>
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">                || lastName == null || lastName.isBlank()</span>
+<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                || email == null || email.isBlank()</span>
+<span class="pc bpc" id="L60" title="2 of 4 branches missed.">                || password == null || password.isBlank()</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                || phone == null || phone.isBlank()) {</span>
+
+<span class="nc" id="L63">            throw new IllegalArgumentException(</span>
+                    &quot;Tous les champs sont obligatoires.&quot;
+            );
+        }
+
+        // 2. Vérifier le format de l'email
+<span class="fc" id="L69">        String emailRegex = &quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$&quot;;</span>
+
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (!Pattern.matches(emailRegex, email)) {</span>
+<span class="fc" id="L72">            throw new IllegalArgumentException(</span>
+                    &quot;Format d'email invalide.&quot;
+            );
+        }
+
+        // 3. Vérifier si l'email existe déjà
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (emailExists(email)) {</span>
+<span class="fc" id="L79">            throw new IllegalArgumentException(</span>
+                    &quot;Cette adresse email est déjà utilisée.&quot;
+            );
+        }
+
+        // 4. Vérifier la longueur du mot de passe
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        if (password.length() &lt; 8) {</span>
+<span class="fc" id="L86">            throw new IllegalArgumentException(</span>
+                    &quot;Le mot de passe doit contenir au moins 8 caractères.&quot;
+            );
+        }
+
+        // 5. L'ID sera généré automatiquement par PostgreSQL
+
+        // 6. Créer l'utilisateur
+<span class="fc" id="L94">        User user = new User(</span>
+                null, // id généré automatiquement
+<span class="fc" id="L96">                firstName.trim(),</span>
+<span class="fc" id="L97">                lastName.trim(),</span>
+<span class="fc" id="L98">                email.trim().toLowerCase(),</span>
+<span class="fc" id="L99">                passwordEncoder.encode(password), // Hasher le mot de passe</span>
+<span class="fc" id="L100">                phone.trim(),</span>
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+<span class="fc" id="L103">                LocalDateTime.now(),</span>
+                null // updatedAt initialisé à null
+        );
+
+        // 7. Enregistrer l'utilisateur dans PostgreSQL
+<span class="fc" id="L108">        userDAO.save(user);</span>
+
+<span class="fc" id="L110">        return user;</span>
+    }
+    public UserResponse toUserResponse(User user) {
+<span class="nc" id="L113">        UserResponse response = new UserResponse();</span>
+
+<span class="nc" id="L115">        response.setId(user.getId());</span>
+<span class="nc" id="L116">        response.setFirstName(user.getFirstName());</span>
+<span class="nc" id="L117">        response.setLastName(user.getLastName());</span>
+<span class="nc" id="L118">        response.setEmail(user.getEmail());</span>
+<span class="nc" id="L119">        response.setPhone(user.getPhone());</span>
+<span class="nc" id="L120">        response.setRole(user.getRole());</span>
+<span class="nc" id="L121">        response.setStatus(user.getStatus());</span>
+<span class="nc" id="L122">        response.setCreatedAt(user.getCreatedAt());</span>
+<span class="nc" id="L123">        response.setUpdatedAt(user.getUpdatedAt());</span>
+
+<span class="nc" id="L125">        return response;</span>
+    }
+
+    public List&lt;UserResponse&gt; toUserResponseList(List&lt;User&gt; users) {
+
+<span class="nc" id="L130">        List&lt;UserResponse&gt; responses = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        for (User user : users) {</span>
+<span class="nc" id="L133">            UserResponse response = toUserResponse(user);</span>
+<span class="nc" id="L134">            responses.add(response);</span>
+<span class="nc" id="L135">        }</span>
+
+<span class="nc" id="L137">        return responses;</span>
+    }
+
+    private boolean emailExistsForAnotherUser(String email, Long userId) {
+<span class="nc" id="L141">        return userDAO.existsByEmailAndIdNot(email, userId);</span>
+    }
+
+public UserResponse updateUser(Long id, UpdateUserRequest request) {
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">    if (request == null) {</span>
+<span class="nc" id="L147">        throw new IllegalArgumentException(&quot;Les données de modification sont obligatoires.&quot;);</span>
+    }
+
+<span class="nc" id="L150">    User user = userDAO.findById(id);</span>
+<span class="nc bnc" id="L151" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L152">        throw new IllegalArgumentException(&quot;Utilisateur non trouvé.&quot;);</span>
+    }
+
+    // 1. Vérifier le prénom
+<span class="nc bnc" id="L156" title="All 4 branches missed.">    if (request.getFirstName() == null || request.getFirstName().isBlank()) {</span>
+<span class="nc" id="L157">        throw new IllegalArgumentException(&quot;Le prénom est obligatoire.&quot;);</span>
+    }
+
+    // 2. Vérifier le nom
+<span class="nc bnc" id="L161" title="All 4 branches missed.">    if (request.getLastName() == null || request.getLastName().isBlank()) {</span>
+<span class="nc" id="L162">        throw new IllegalArgumentException(&quot;Le nom est obligatoire.&quot;);</span>
+    }
+
+    // 3. Vérifier l'email
+<span class="nc bnc" id="L166" title="All 4 branches missed.">    if (request.getEmail() == null || request.getEmail().isBlank()) {</span>
+<span class="nc" id="L167">        throw new IllegalArgumentException(&quot;L'email est obligatoire.&quot;);</span>
+    }
+
+    // 4. Vérifier le format de l'email
+<span class="nc" id="L171">    String emailRegex = &quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$&quot;;</span>
+
+<span class="nc bnc" id="L173" title="All 2 branches missed.">    if (!Pattern.matches(emailRegex, request.getEmail())) {</span>
+<span class="nc" id="L174">        throw new IllegalArgumentException(&quot;Format d'email invalide.&quot;);</span>
+    }
+
+    // 5. Vérifier si l'email appartient à un autre utilisateur
+<span class="nc bnc" id="L178" title="All 2 branches missed.">    if (emailExistsForAnotherUser(request.getEmail(), id)) {</span>
+<span class="nc" id="L179">        throw new IllegalArgumentException(&quot;Cette adresse email est déjà utilisée.&quot;);</span>
+    }
+
+    // 6. Vérifier le téléphone
+<span class="nc bnc" id="L183" title="All 4 branches missed.">    if (request.getPhone() == null || request.getPhone().isBlank()) {</span>
+<span class="nc" id="L184">        throw new IllegalArgumentException(&quot;Le numéro de téléphone est obligatoire.&quot;);</span>
+    }
+
+<span class="nc" id="L187">    user.setFirstName(request.getFirstName().trim());</span>
+<span class="nc" id="L188">    user.setLastName(request.getLastName().trim());</span>
+<span class="nc" id="L189">    user.setEmail(request.getEmail().trim().toLowerCase());</span>
+<span class="nc" id="L190">    user.setPhone(request.getPhone().trim());</span>
+<span class="nc" id="L191">    user.setUpdatedAt(LocalDateTime.now());</span>
+
+    // 7. Modifier les propriétés autorisées
+<span class="nc bnc" id="L194" title="All 2 branches missed.">    if (!userDAO.update(user)) {</span>
+<span class="nc" id="L195">        throw new IllegalArgumentException(&quot;Échec de la mise à jour de l'utilisateur.&quot;);</span>
+    }
+
+<span class="nc" id="L198">    return toUserResponse(user);</span>
+
+}
+
+
+public void deactivateUser(Long id) {
+
+<span class="nc" id="L205">    User user = userDAO.findById(id);</span>
+
+<span class="nc bnc" id="L207" title="All 2 branches missed.">    if (user == null) {</span>
+<span class="nc" id="L208">        throw new IllegalArgumentException(&quot;Utilisateur non trouvé.&quot;);</span>
+    }
+
+<span class="nc bnc" id="L211" title="All 2 branches missed.">    if (user.getStatus() == UserStatus.BLOCKED) {</span>
+<span class="nc" id="L212">        throw new IllegalArgumentException(</span>
+            &quot;Ce compte est bloqué et ne peut pas être désactivé par son propriétaire.&quot;
+        );
+    }
+
+<span class="nc bnc" id="L217" title="All 2 branches missed.">    if (user.getStatus() == UserStatus.INACTIVE) {</span>
+<span class="nc" id="L218">        throw new IllegalArgumentException(</span>
+            &quot;Ce compte est déjà inactif.&quot;
+        );
+    }
+
+<span class="nc bnc" id="L223" title="All 2 branches missed.">    if (!userDAO.delete(id)) {</span>
+<span class="nc" id="L224">        throw new IllegalArgumentException(</span>
+            &quot;Échec de la désactivation de l'utilisateur.&quot;
+        );
+    }
+<span class="nc" id="L228">}</span>
+public void activateUser(String email, String password) {
+<span class="pc bpc" id="L230" title="3 of 6 branches missed.">    if (email == null || email.isBlank()</span>
+<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        || password == null || password.isEmpty()) {</span>
+<span class="nc" id="L232">        throw new IllegalArgumentException(</span>
+            &quot;Email ou mot de passe incorrect.&quot;
+        );
+    }
+
+<span class="fc" id="L237">    User user = userDAO.findByEmail(email);</span>
+
+<span class="fc bfc" id="L239" title="All 4 branches covered.">    if (user == null || !passwordEncoder.matches(password, user.getPassword())) {</span>
+<span class="fc" id="L240">        throw new IllegalArgumentException(</span>
+            &quot;Email ou mot de passe incorrect.&quot;
+        );
+    }
+    
+
+<span class="fc bfc" id="L246" title="All 2 branches covered.">    if (user.getStatus() == UserStatus.BLOCKED) {</span>
+<span class="fc" id="L247">        throw new IllegalArgumentException(</span>
+            &quot;Ce compte est bloqué et ne peut pas être activé.&quot;
+        );
+    }
+
+<span class="fc bfc" id="L252" title="All 2 branches covered.">    if (user.getStatus() == UserStatus.ACTIVE) {</span>
+<span class="fc" id="L253">        throw new IllegalArgumentException(</span>
+            &quot;Ce compte est déjà actif.&quot;
+        );
+    }
+
+<span class="fc" id="L258">    user.setStatus(UserStatus.ACTIVE);</span>
+<span class="fc" id="L259">    user.setUpdatedAt(LocalDateTime.now());</span>
+
+<span class="pc bpc" id="L261" title="1 of 2 branches missed.">    if (!userDAO.updateStatus(</span>
+<span class="fc" id="L262">            user.getId(),</span>
+<span class="fc" id="L263">            user.getStatus(),</span>
+<span class="fc" id="L264">            user.getUpdatedAt()</span>
+    )) {
+<span class="nc" id="L266">        throw new IllegalArgumentException(</span>
+            &quot;Échec de la réactivation du compte.&quot;
+        );
+    }
+<span class="fc" id="L270">}</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

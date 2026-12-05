@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsersHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">ma.hotel.user.handler</a> &gt; <span class="el_source">UsersHandler.java</span></div><h1>UsersHandler.java</h1><pre class="source lang-java linenums">package ma.hotel.user.handler;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpExchange;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import ma.hotel.user.dto.RegisterUserRequest;
+import ma.hotel.user.dto.UserResponse;
+import ma.hotel.user.model.User;
+import ma.hotel.user.service.UserService;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
+import ma.hotel.user.dto.UpdateUserRequest;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import ma.hotel.user.dto.ReactivateUserRequest;
+public class UsersHandler implements HttpHandler{
+
+<span class="fc" id="L23">    private final ObjectMapper objectMapper = new ObjectMapper()</span>
+<span class="fc" id="L24">    .registerModule(new JavaTimeModule())</span>
+<span class="fc" id="L25">    .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);</span>
+
+    //private final UserService userService = new UserService();
+
+    private final UserService userService;
+
+    // Constructeur utilisé par l'application
+    public UsersHandler() { // Il permet de conserver le fonctionnement actuel de ton application.
+<span class="nc" id="L33">        this(new UserService());</span>
+<span class="nc" id="L34">    }</span>
+
+    // Constructeur utilisé pour injecter une dépendance
+<span class="fc" id="L37">    public UsersHandler(UserService userService) { // Il nous permettra d'écrire dans les tests</span>
+<span class="fc" id="L38">        this.userService = userService;</span>
+<span class="fc" id="L39">    }</span>
+
+
+    @Override 
+    public void handle(HttpExchange exchange) throws IOException{
+<span class="fc" id="L44">        System.out.println(&quot;&gt;&gt;&gt; UsersHandler a reçu une requête !&quot;);</span>
+<span class="fc" id="L45">        System.out.println(&quot;Méthode : &quot; + exchange.getRequestMethod());</span>
+<span class="fc" id="L46">System.out.println(&quot;URI : &quot; + exchange.getRequestURI());</span>
+<span class="fc" id="L47">        String method = exchange.getRequestMethod();</span>
+<span class="fc" id="L48">        String path = exchange.getRequestURI().getPath();</span>
+
+<span class="pc bpc" id="L50" title="1 of 5 branches missed.">        switch(method){</span>
+            case &quot;POST&quot;:
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                if (path.equals(&quot;/users/register&quot;)) {</span>
+
+                    // Traitement de l'inscription
+<span class="fc" id="L55">                    handleRegisterUser(exchange);</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">                } else if (path.equals(&quot;/users/reactivate&quot;)) {</span>
+
+                    // Traitement de la réactivation
+<span class="fc" id="L59">                    handleReactivateUser(exchange);</span>
+
+                } else {
+
+<span class="nc" id="L63">                    sendError(exchange, 404, &quot;Route introuvable&quot;);</span>
+
+                }
+        
+<span class="nc" id="L67">            break;</span>
+        case &quot;GET&quot;:
+<span class="fc bfc" id="L69" title="All 2 branches covered.">            if (path.matches(&quot;/users/\\d+&quot;)) {</span>
+<span class="fc" id="L70">                handleGetUserById(exchange, path);</span>
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">            } else if (path.equals(&quot;/users&quot;)) {</span>
+<span class="fc" id="L72">                handleGetUsers(exchange);</span>
+            } else {
+<span class="nc" id="L74">                sendError(exchange, 404, &quot;Route introuvable&quot;);</span>
+            }
+<span class="nc" id="L76">            break;</span>
+        case &quot;PUT&quot;:
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">            if(path.matches(&quot;/users/\\d+&quot;)){</span>
+<span class="fc" id="L79">                handleUpdateUser(exchange, path);</span>
+            }else{
+<span class="nc" id="L81">                sendError(exchange, 404, &quot;Route introuvable&quot;);</span>
+            }
+<span class="nc" id="L83">            break;</span>
+        case &quot;DELETE&quot;:
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">            if (path.matches(&quot;/users/\\d+&quot;)) {</span>
+<span class="fc" id="L86">                handleDeleteUser(exchange, path);</span>
+            } else {
+<span class="nc" id="L88">                sendError(exchange, 404, &quot;Route introuvable&quot;);</span>
+            }
+<span class="nc" id="L90">            break;</span>
+        default:
+<span class="nc" id="L92">            exchange.sendResponseHeaders(405, -1);</span>
+<span class="nc" id="L93">            exchange.close();</span>
+            break;
+        }   
+<span class="fc" id="L96">    }</span>
+
+    // 3. Méthode sendError()
+    private void sendError(
+        HttpExchange exchange,
+        int statusCode,
+        String message
+    ) throws IOException {
+
+<span class="fc" id="L105">        Map&lt;String, String&gt; error = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L106">        error.put(&quot;error&quot;, message);</span>
+
+<span class="fc" id="L108">        byte[] responseBytes =</span>
+<span class="fc" id="L109">            objectMapper.writeValueAsBytes(error);</span>
+
+<span class="fc" id="L111">        exchange.getResponseHeaders().set(</span>
+            &quot;Content-Type&quot;,
+            &quot;application/json; charset=UTF-8&quot;
+        );
+
+<span class="fc" id="L116">        exchange.sendResponseHeaders(statusCode, responseBytes.length);</span>
+
+<span class="fc" id="L118">        try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L119">            output.write(responseBytes);</span>
+        }
+<span class="fc" id="L121">        exchange.close();</span>
+<span class="fc" id="L122">    }</span>
+
+    private void handleRegisterUser(HttpExchange exchange)
+        throws IOException {
+        // Ton code actuel d'inscription
+<span class="fc" id="L127">        try (InputStream input = exchange.getRequestBody()) {</span>
+
+<span class="fc" id="L129">            System.out.println(&quot;1. Requête reçue&quot;);</span>
+
+<span class="fc" id="L131">            RegisterUserRequest request =</span>
+<span class="fc" id="L132">                objectMapper.readValue(input, RegisterUserRequest.class);</span>
+
+<span class="fc" id="L134">            System.out.println(&quot;2. JSON converti en objet&quot;);</span>
+
+<span class="fc" id="L136">            User user = userService.registerUser(</span>
+<span class="fc" id="L137">                request.getFirstName(),</span>
+<span class="fc" id="L138">                request.getLastName(),</span>
+<span class="fc" id="L139">                request.getEmail(),</span>
+<span class="fc" id="L140">                request.getPassword(),</span>
+<span class="fc" id="L141">                request.getPhone()</span>
+            );
+
+<span class="fc" id="L144">            System.out.println(&quot;3. Utilisateur créé&quot;);</span>
+
+<span class="fc" id="L146">            UserResponse response = userService.toUserResponse(user);</span>
+
+<span class="fc" id="L148">            System.out.println(&quot;4. Conversion UserResponse terminée&quot;);</span>
+
+<span class="fc" id="L150">            String jsonResponse = objectMapper.writeValueAsString(response);</span>
+
+<span class="fc" id="L152">            System.out.println(&quot;5. Conversion JSON terminée&quot;);</span>
+
+<span class="fc" id="L154">            byte[] responseBytes = jsonResponse.getBytes(StandardCharsets.UTF_8);</span>
+
+<span class="fc" id="L156">            exchange.getResponseHeaders().set(</span>
+                &quot;Content-Type&quot;,
+                &quot;application/json; charset=UTF-8&quot;
+            );
+
+<span class="fc" id="L161">            exchange.sendResponseHeaders(201, responseBytes.length);</span>
+
+<span class="fc" id="L163">            try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L164">                output.write(responseBytes);</span>
+            }
+
+<span class="fc" id="L167">            exchange.close();</span>
+
+<span class="fc" id="L169">        }catch (JsonProcessingException e) {</span>
+
+<span class="fc" id="L171">            sendError(exchange, 400, &quot;JSON invalide&quot;);</span>
+
+<span class="fc" id="L173">        } catch (IllegalArgumentException e) {</span>
+
+<span class="fc" id="L175">            sendError(exchange, 400, e.getMessage());</span>
+
+<span class="fc" id="L177">        } catch (Exception e) {</span>
+
+<span class="fc" id="L179">            e.printStackTrace();</span>
+<span class="fc" id="L180">            sendError(exchange, 500, &quot;Erreur interne du serveur&quot;);</span>
+<span class="fc" id="L181">        }</span>
+
+<span class="fc" id="L183">    }</span>
+    private void handleGetUsers(HttpExchange exchange) throws IOException {
+
+    try {
+<span class="fc" id="L187">        System.out.println(&quot;1. Début récupération des utilisateurs&quot;);</span>
+
+<span class="fc" id="L189">        List&lt;UserResponse&gt; users = userService.getAllUsers();</span>
+
+<span class="fc" id="L191">        System.out.println(&quot;2. Utilisateurs récupérés : &quot; + users.size());</span>
+
+<span class="fc" id="L193">        String jsonResponse = objectMapper.writeValueAsString(users);</span>
+
+<span class="fc" id="L195">        System.out.println(&quot;3. Conversion JSON terminée&quot;);</span>
+
+<span class="fc" id="L197">        byte[] responseBytes = jsonResponse.getBytes(StandardCharsets.UTF_8);</span>
+
+<span class="fc" id="L199">        exchange.getResponseHeaders().set(</span>
+            &quot;Content-Type&quot;,
+            &quot;application/json; charset=UTF-8&quot;
+        );
+
+<span class="fc" id="L204">        exchange.sendResponseHeaders(200, responseBytes.length);</span>
+
+<span class="fc" id="L206">        System.out.println(&quot;4. Envoi de la réponse HTTP&quot;);</span>
+
+<span class="fc" id="L208">        try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L209">            output.write(responseBytes);</span>
+        }
+
+<span class="fc" id="L212">        System.out.println(&quot;5. Réponse envoyée avec succès&quot;);</span>
+
+<span class="nc" id="L214">    } catch (Exception e) {</span>
+<span class="nc" id="L215">        e.printStackTrace();</span>
+
+<span class="nc" id="L217">        sendError(exchange, 500, &quot;Erreur lors de la récupération des utilisateurs&quot;);</span>
+<span class="fc" id="L218">    }</span>
+<span class="fc" id="L219">}</span>
+
+    private void handleGetUserById(HttpExchange exchange, String path)
+        throws IOException {
+<span class="fc" id="L223">        String[] parts = path.split(&quot;/&quot;);</span>
+<span class="fc" id="L224">        String userId = parts[parts.length - 1];</span>
+
+<span class="fc" id="L226">        Long id = Long.parseLong(userId);</span>
+
+<span class="fc" id="L228">        UserResponse userResponse = userService.getUserById(id);</span>
+
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (userResponse == null) {</span>
+<span class="fc" id="L231">            sendError(exchange, 404, &quot;Utilisateur non trouvé&quot;);</span>
+<span class="fc" id="L232">            return;</span>
+        }
+
+<span class="fc" id="L235">        byte[] responseBytes = objectMapper.writeValueAsBytes(userResponse);</span>
+<span class="fc" id="L236">        exchange.getResponseHeaders().set(</span>
+            &quot;Content-Type&quot;,
+            &quot;application/json; charset=UTF-8&quot;
+        );
+<span class="fc" id="L240">        exchange.sendResponseHeaders(200, responseBytes.length);</span>
+
+<span class="fc" id="L242">        try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L243">            output.write(responseBytes);</span>
+        }
+<span class="fc" id="L245">        exchange.close();</span>
+<span class="fc" id="L246">    }</span>
+
+    private void handleUpdateUser(HttpExchange exchange, String path)
+        throws IOException {
+
+        try {
+            // 1. Récupérer l'ID depuis l'URL
+<span class="fc" id="L253">            String[] parts = path.split(&quot;/&quot;);</span>
+<span class="fc" id="L254">            String userId = parts[parts.length - 1];</span>
+<span class="fc" id="L255">            Long id = Long.parseLong(userId);</span>
+
+            // 2. Lire le JSON et le convertir en UpdateUserRequest
+<span class="fc" id="L258">            try (InputStream input = exchange.getRequestBody()) {</span>
+
+<span class="fc" id="L260">                UpdateUserRequest request =</span>
+<span class="fc" id="L261">                    objectMapper.readValue(input, UpdateUserRequest.class);</span>
+
+                // 3. Appeler le service pour modifier l'utilisateur
+<span class="fc" id="L264">                UserResponse response =</span>
+<span class="fc" id="L265">                    userService.updateUser(id, request);</span>
+
+                // 4. Convertir UserResponse en JSON
+<span class="fc" id="L268">                byte[] responseBytes =</span>
+<span class="fc" id="L269">                    objectMapper.writeValueAsBytes(response);</span>
+
+                // 5. Définir le Content-Type
+<span class="fc" id="L272">                exchange.getResponseHeaders().set(</span>
+                    &quot;Content-Type&quot;,
+                    &quot;application/json; charset=UTF-8&quot;
+                );
+
+                // 6. Envoyer le statut HTTP 200
+<span class="fc" id="L278">                exchange.sendResponseHeaders(200, responseBytes.length);</span>
+
+                // 7. Envoyer le JSON au client
+<span class="fc" id="L281">                try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L282">                    output.write(responseBytes);</span>
+                }
+            }
+
+<span class="fc" id="L286">            exchange.close();</span>
+
+<span class="fc" id="L288">        } catch (JsonProcessingException e) {</span>
+
+<span class="fc" id="L290">            sendError(exchange, 400, &quot;JSON invalide&quot;);</span>
+
+<span class="fc" id="L292">        } catch (IllegalArgumentException e) {</span>
+
+<span class="pc bpc" id="L294" title="1 of 2 branches missed.">            if (&quot;Utilisateur non trouvé.&quot;.equals(e.getMessage())) {</span>
+<span class="fc" id="L295">                sendError(exchange, 404, e.getMessage());</span>
+            } else {
+<span class="nc" id="L297">                sendError(exchange, 400, e.getMessage());</span>
+            }
+
+<span class="nc" id="L300">        } catch (Exception e) {</span>
+
+<span class="nc" id="L302">            e.printStackTrace();</span>
+<span class="nc" id="L303">            sendError(exchange, 500, &quot;Erreur interne du serveur&quot;);</span>
+<span class="fc" id="L304">        }</span>
+<span class="fc" id="L305">    }</span>
+
+    private void handleDeleteUser(HttpExchange exchange, String path)
+        throws IOException {
+
+        try {
+<span class="fc" id="L311">            String[] parts = path.split(&quot;/&quot;);</span>
+<span class="fc" id="L312">            String userId = parts[parts.length - 1];</span>
+
+<span class="fc" id="L314">            Long id = Long.parseLong(userId);</span>
+
+<span class="fc" id="L316">            userService.deactivateUser(id);</span>
+
+<span class="fc" id="L318">            Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L319">            response.put(&quot;message&quot;, &quot;Compte désactivé avec succès.&quot;);</span>
+
+<span class="fc" id="L321">            byte[] responseBytes = objectMapper.writeValueAsBytes(response);</span>
+
+<span class="fc" id="L323">            exchange.getResponseHeaders().set(</span>
+                &quot;Content-Type&quot;,
+                &quot;application/json; charset=UTF-8&quot;
+            );
+
+<span class="fc" id="L328">            exchange.sendResponseHeaders(200, responseBytes.length);</span>
+
+<span class="fc" id="L330">            try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L331">                output.write(responseBytes);</span>
+            }
+
+<span class="fc" id="L334">            exchange.close();</span>
+
+<span class="fc" id="L336">        } catch (IllegalArgumentException e) {</span>
+
+<span class="pc bpc" id="L338" title="1 of 2 branches missed.">            if (&quot;Utilisateur non trouvé.&quot;.equals(e.getMessage())) {</span>
+<span class="fc" id="L339">                sendError(exchange, 404, e.getMessage());</span>
+            } else {
+<span class="nc" id="L341">                sendError(exchange, 400, e.getMessage());</span>
+            }
+
+<span class="nc" id="L344">        } catch (Exception e) {</span>
+<span class="nc" id="L345">            e.printStackTrace();</span>
+<span class="nc" id="L346">            sendError(exchange, 500, &quot;Erreur interne du serveur&quot;);</span>
+<span class="fc" id="L347">        }</span>
+<span class="fc" id="L348">    }</span>
+
+    private void handleReactivateUser(HttpExchange exchange)
+        throws IOException {
+
+<span class="fc" id="L353">    try (InputStream input = exchange.getRequestBody()) {</span>
+
+<span class="fc" id="L355">        ReactivateUserRequest request =</span>
+<span class="fc" id="L356">            objectMapper.readValue(input, ReactivateUserRequest.class);</span>
+
+<span class="pc bpc" id="L358" title="1 of 4 branches missed.">        if (request.getEmail() == null || request.getEmail().isBlank()) {</span>
+<span class="fc" id="L359">            throw new IllegalArgumentException(&quot;L'email est obligatoire.&quot;);</span>
+        }
+
+<span class="pc bpc" id="L362" title="1 of 4 branches missed.">        if (request.getPassword() == null || request.getPassword().isBlank()) {</span>
+<span class="fc" id="L363">            throw new IllegalArgumentException(&quot;Le mot de passe est obligatoire.&quot;);</span>
+        }
+
+<span class="fc" id="L366">        userService.activateUser(</span>
+<span class="fc" id="L367">            request.getEmail(),</span>
+<span class="fc" id="L368">            request.getPassword()</span>
+        );
+
+<span class="fc" id="L371">        Map&lt;String, String&gt; response = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L372">        response.put(&quot;message&quot;, &quot;Compte réactivé avec succès.&quot;);</span>
+
+<span class="fc" id="L374">        byte[] responseBytes =</span>
+<span class="fc" id="L375">            objectMapper.writeValueAsBytes(response);</span>
+
+<span class="fc" id="L377">        exchange.getResponseHeaders().set(</span>
+            &quot;Content-Type&quot;,
+            &quot;application/json; charset=UTF-8&quot;
+        );
+
+<span class="fc" id="L382">        exchange.sendResponseHeaders(200, responseBytes.length);</span>
+
+<span class="fc" id="L384">        try (OutputStream output = exchange.getResponseBody()) {</span>
+<span class="fc" id="L385">            output.write(responseBytes);</span>
+        }
+
+<span class="fc" id="L388">    } catch (JsonProcessingException e) {</span>
+
+<span class="fc" id="L390">        sendError(exchange, 400, &quot;JSON invalide&quot;);</span>
+
+<span class="fc" id="L392">    } catch (IllegalArgumentException e) {</span>
+
+<span class="fc" id="L394">        sendError(exchange, 400, e.getMessage());</span>
+
+<span class="fc" id="L396">    } catch (Exception e) {</span>
+
+<span class="fc" id="L398">        e.printStackTrace();</span>
+<span class="fc" id="L399">        sendError(exchange, 500, &quot;Erreur interne du serveur&quot;);</span>
+<span class="fc" id="L400">    }</span>
+
+<span class="fc" id="L402">    exchange.close();</span>
+<span class="fc" id="L403">}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
