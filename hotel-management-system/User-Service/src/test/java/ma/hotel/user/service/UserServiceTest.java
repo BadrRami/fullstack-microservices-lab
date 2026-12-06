@@ -1,8 +1,10 @@
 package ma.hotel.user.service;
 
 import ma.hotel.user.dao.UserDAO;
+import ma.hotel.user.dto.UserResponse;
 import ma.hotel.user.model.User;
 
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -294,5 +296,240 @@ void shouldRejectAlreadyActiveUser() {
             any(UserStatus.class),
             any(LocalDateTime.class)
     );
+}
+
+@Test
+void shouldGetAllUsersSuccessfully() {
+
+    // Arrange
+    User user1 = new User(
+            1L,
+            "Badr",
+            "Rami",
+            "badr@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.INACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    User user2 = new User(
+            2L,
+            "Alice",
+            "Smith",
+            "alice@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.INACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    List<User> users = List.of(user1, user2);
+
+    when(userDAO.findAll()).thenReturn(users);
+
+    // Act
+    List<UserResponse> responses = userService.getAllUsers();
+
+    // Assert
+    assertNotNull(responses);
+    assertEquals(2, responses.size());
+    assertEquals("Badr", responses.get(0).getFirstName());
+    assertEquals("Alice", responses.get(1).getFirstName());
+
+    // Verify
+    verify(userDAO, times(1)).findAll();
+}
+
+@Test
+void shouldGetUserByIdSuccessfully() {
+
+    // Arrange
+    Long userId = 1L;
+
+    User user = new User(
+            userId,
+            "Badr",
+            "Rami",
+            "badr@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.INACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    when(userDAO.findById(userId)).thenReturn(user);
+
+    // Act
+    UserResponse response = userService.getUserById(userId);
+
+    // Assert
+    assertNotNull(response);
+    assertEquals(userId, response.getId());
+    assertEquals("Badr", response.getFirstName());
+    assertEquals("Rami", response.getLastName());
+    assertEquals("badr@example.com", response.getEmail());
+    assertEquals("0612345678", response.getPhone());
+    assertEquals(Role.CLIENT, response.getRole());
+    assertEquals(UserStatus.INACTIVE, response.getStatus());
+
+    // Verify
+    verify(userDAO, times(1)).findById(userId);
+}
+@Test 
+void shouldReturnNullWhenUserDoesNotExist(){
+        // Arrange
+        Long userId = 999L; // Un ID d'utilisateur qui n'existe pas
+        
+        when(userDAO.findById(userId)).thenReturn(null);
+        
+        // Act
+        UserResponse response = userService.getUserById(userId);
+        
+        // Assert
+        assertNull(response); // Vérifie que la réponse est null lorsque l'utilisateur n'existe pas
+        
+        // Verify
+        verify(userDAO, times(1)).findById(userId);
+}
+
+
+@Test
+void shouldDeactivateUserSuccessfully() {
+
+    // Arrange
+    Long userId = 1L;
+
+    User user = new User(
+            userId,
+            "Badr",
+            "Rami",
+            "badr@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.ACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    when(userDAO.findById(userId)).thenReturn(user);
+    when(userDAO.delete(userId)).thenReturn(true);
+
+    // Act & Assert
+    assertDoesNotThrow(() -> userService.deactivateUser(userId));
+
+    // Verify
+    verify(userDAO, times(1)).findById(userId);
+    verify(userDAO, times(1)).delete(userId);
+}
+@Test 
+void shouldRejectUnknownUserWhenDeactivating(){
+        // Arrange
+        Long userId = 999L; // Un ID d'utilisateur qui n'existe pas
+        
+        when(userDAO.findById(userId)).thenReturn(null);
+        
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.deactivateUser(userId)
+        );
+        
+        // Verify
+        verify(userDAO, times(1)).findById(userId);
+        verify(userDAO, never()).delete(any(Long.class));
+}
+
+@Test 
+void shouldRejectBlockedUserWhenDeactivating(){
+        
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.BLOCKED,
+                LocalDateTime.now(),
+                null
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.deactivateUser(userId)
+        );
+
+        // Verify
+        verify(userDAO, times(1)).findById(userId);
+        verify(userDAO, never()).delete(any(Long.class));
+}
+
+@Test 
+void shouldRejectAlreadyInactiveUserWhenDeactivating(){
+        // Arrange
+        Long userId = 1L;
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.INACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+        when(userDAO.findById(userId)).thenReturn(user);
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.deactivateUser(userId)
+        );
+        // Verify
+        verify(userDAO, times(1)).findById(userId);
+        verify(userDAO, never()).delete(any(Long.class));
+}
+@Test 
+void shouldRejectDeactivationWhenDAODeleteFails(){
+        // Arrange
+        Long userId = 1L;
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",   
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+        when(userDAO.findById(userId)).thenReturn(user);
+        when(userDAO.delete(userId)).thenReturn(false);
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.deactivateUser(userId)
+        );
+        // Verify
+        verify(userDAO, times(1)).findById(userId);
+        verify(userDAO, times(1)).delete(userId);
 }
 }

@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: ma.hotel.user.handler.UsersHandlerTest
 -------------------------------------------------------------------------------
-Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.703 s -- in ma.hotel.user.handler.UsersHandlerTest
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.548 s -- in ma.hotel.user.handler.UsersHandlerTest

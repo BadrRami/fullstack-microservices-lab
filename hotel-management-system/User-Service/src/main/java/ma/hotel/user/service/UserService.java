@@ -268,5 +268,4 @@ public void activateUser(String email, String password) {
         );
     }
 }
-
 }

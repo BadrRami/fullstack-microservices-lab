@@ -31,19 +31,19 @@ public UserService() {
 <span class="fc" id="L31">}</span>
 
     public List&lt;UserResponse&gt; getAllUsers() {
-<span class="nc" id="L34">        List&lt;User&gt; users = userDAO.findAll();</span>
-<span class="nc" id="L35">        return toUserResponseList(users);</span>
+<span class="fc" id="L34">        List&lt;User&gt; users = userDAO.findAll();</span>
+<span class="fc" id="L35">        return toUserResponseList(users);</span>
     }
 
     public UserResponse getUserById(Long id) {
 
-<span class="nc" id="L40">        User user = userDAO.findById(id);</span>
+<span class="fc" id="L40">        User user = userDAO.findById(id);</span>
 
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (user == null) {</span>
-<span class="nc" id="L43">            return null;</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (user == null) {</span>
+<span class="fc" id="L43">            return null;</span>
         }
 
-<span class="nc" id="L46">        return toUserResponse(user);</span>
+<span class="fc" id="L46">        return toUserResponse(user);</span>
     }
 
     public boolean emailExists(String email) {
@@ -110,31 +110,31 @@ public UserService() {
 <span class="fc" id="L110">        return user;</span>
     }
     public UserResponse toUserResponse(User user) {
-<span class="nc" id="L113">        UserResponse response = new UserResponse();</span>
+<span class="fc" id="L113">        UserResponse response = new UserResponse();</span>
 
-<span class="nc" id="L115">        response.setId(user.getId());</span>
-<span class="nc" id="L116">        response.setFirstName(user.getFirstName());</span>
-<span class="nc" id="L117">        response.setLastName(user.getLastName());</span>
-<span class="nc" id="L118">        response.setEmail(user.getEmail());</span>
-<span class="nc" id="L119">        response.setPhone(user.getPhone());</span>
-<span class="nc" id="L120">        response.setRole(user.getRole());</span>
-<span class="nc" id="L121">        response.setStatus(user.getStatus());</span>
-<span class="nc" id="L122">        response.setCreatedAt(user.getCreatedAt());</span>
-<span class="nc" id="L123">        response.setUpdatedAt(user.getUpdatedAt());</span>
+<span class="fc" id="L115">        response.setId(user.getId());</span>
+<span class="fc" id="L116">        response.setFirstName(user.getFirstName());</span>
+<span class="fc" id="L117">        response.setLastName(user.getLastName());</span>
+<span class="fc" id="L118">        response.setEmail(user.getEmail());</span>
+<span class="fc" id="L119">        response.setPhone(user.getPhone());</span>
+<span class="fc" id="L120">        response.setRole(user.getRole());</span>
+<span class="fc" id="L121">        response.setStatus(user.getStatus());</span>
+<span class="fc" id="L122">        response.setCreatedAt(user.getCreatedAt());</span>
+<span class="fc" id="L123">        response.setUpdatedAt(user.getUpdatedAt());</span>
 
-<span class="nc" id="L125">        return response;</span>
+<span class="fc" id="L125">        return response;</span>
     }
 
     public List&lt;UserResponse&gt; toUserResponseList(List&lt;User&gt; users) {
 
-<span class="nc" id="L130">        List&lt;UserResponse&gt; responses = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L130">        List&lt;UserResponse&gt; responses = new ArrayList&lt;&gt;();</span>
 
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        for (User user : users) {</span>
-<span class="nc" id="L133">            UserResponse response = toUserResponse(user);</span>
-<span class="nc" id="L134">            responses.add(response);</span>
-<span class="nc" id="L135">        }</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for (User user : users) {</span>
+<span class="fc" id="L133">            UserResponse response = toUserResponse(user);</span>
+<span class="fc" id="L134">            responses.add(response);</span>
+<span class="fc" id="L135">        }</span>
 
-<span class="nc" id="L137">        return responses;</span>
+<span class="fc" id="L137">        return responses;</span>
     }
 
     private boolean emailExistsForAnotherUser(String email, Long userId) {
@@ -202,30 +202,30 @@ public UserResponse updateUser(Long id, UpdateUserRequest request) {
 
 public void deactivateUser(Long id) {
 
-<span class="nc" id="L205">    User user = userDAO.findById(id);</span>
+<span class="fc" id="L205">    User user = userDAO.findById(id);</span>
 
-<span class="nc bnc" id="L207" title="All 2 branches missed.">    if (user == null) {</span>
-<span class="nc" id="L208">        throw new IllegalArgumentException(&quot;Utilisateur non trouvé.&quot;);</span>
+<span class="fc bfc" id="L207" title="All 2 branches covered.">    if (user == null) {</span>
+<span class="fc" id="L208">        throw new IllegalArgumentException(&quot;Utilisateur non trouvé.&quot;);</span>
     }
 
-<span class="nc bnc" id="L211" title="All 2 branches missed.">    if (user.getStatus() == UserStatus.BLOCKED) {</span>
-<span class="nc" id="L212">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L211" title="All 2 branches covered.">    if (user.getStatus() == UserStatus.BLOCKED) {</span>
+<span class="fc" id="L212">        throw new IllegalArgumentException(</span>
             &quot;Ce compte est bloqué et ne peut pas être désactivé par son propriétaire.&quot;
         );
     }
 
-<span class="nc bnc" id="L217" title="All 2 branches missed.">    if (user.getStatus() == UserStatus.INACTIVE) {</span>
-<span class="nc" id="L218">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">    if (user.getStatus() == UserStatus.INACTIVE) {</span>
+<span class="fc" id="L218">        throw new IllegalArgumentException(</span>
             &quot;Ce compte est déjà inactif.&quot;
         );
     }
 
-<span class="nc bnc" id="L223" title="All 2 branches missed.">    if (!userDAO.delete(id)) {</span>
-<span class="nc" id="L224">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">    if (!userDAO.delete(id)) {</span>
+<span class="fc" id="L224">        throw new IllegalArgumentException(</span>
             &quot;Échec de la désactivation de l'utilisateur.&quot;
         );
     }
-<span class="nc" id="L228">}</span>
+<span class="fc" id="L228">}</span>
 public void activateUser(String email, String password) {
 <span class="pc bpc" id="L230" title="3 of 6 branches missed.">    if (email == null || email.isBlank()</span>
 <span class="pc bpc" id="L231" title="1 of 2 branches missed.">        || password == null || password.isEmpty()) {</span>
@@ -268,6 +268,5 @@ public void activateUser(String email, String password) {
         );
     }
 <span class="fc" id="L270">}</span>
-
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
