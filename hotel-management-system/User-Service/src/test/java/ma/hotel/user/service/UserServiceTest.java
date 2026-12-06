@@ -1,6 +1,7 @@
 package ma.hotel.user.service;
 
 import ma.hotel.user.dao.UserDAO;
+import ma.hotel.user.dto.UpdateUserRequest;
 import ma.hotel.user.dto.UserResponse;
 import ma.hotel.user.model.User;
 
@@ -531,5 +532,134 @@ void shouldRejectDeactivationWhenDAODeleteFails(){
         // Verify
         verify(userDAO, times(1)).findById(userId);
         verify(userDAO, times(1)).delete(userId);
+}
+@Test
+void shouldUpdateUserSuccessfully() {
+    // Arrange
+    Long userId = 1L;
+
+    User user = new User(
+            userId,
+            "Badr",
+            "Rami",
+            "badr@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.ACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    UpdateUserRequest request = new UpdateUserRequest(
+            "Mohamed",
+            "Amrani",
+            "mohamed@example.com",
+            "0698765432"
+    );
+
+    when(userDAO.findById(userId)).thenReturn(user);
+
+    when(userDAO.existsByEmailAndIdNot("mohamed@example.com", userId))
+            .thenReturn(false);
+
+    when(userDAO.update(user)).thenReturn(true);
+
+    // Act
+    UserResponse response = userService.updateUser(userId, request);
+
+    // Assert
+    assertNotNull(response);
+    assertEquals("Mohamed", response.getFirstName());
+    assertEquals("Amrani", response.getLastName());
+    assertEquals("mohamed@example.com", response.getEmail());
+    assertEquals("0698765432", response.getPhone());
+
+    // Verify
+    verify(userDAO).findById(userId);
+
+    verify(userDAO).existsByEmailAndIdNot("mohamed@example.com", userId);
+
+    verify(userDAO).update(user);
+}
+@Test
+void shouldRejectNullRequest() {
+    // Arrange
+    Long userId = 1L;
+
+    // Act & Assert
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> userService.updateUser(userId, null)
+    );
+    // Verify
+    verify(userDAO, never()).findById(any(Long.class));
+    verify(userDAO, never()).existsByEmailAndIdNot(any(String.class), any(Long.class));
+    verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectUnknownUserWhenUpdating(){
+        // Arrange
+        Long userId = 999L; // Un ID d'utilisateur qui n'existe pas
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Mohamed",
+                "Amrani",
+                "mohamed@example.com",
+                "0698765432"
+        );
+        when(userDAO.findById(userId)).thenReturn(null);
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test
+void shouldRejectNullFirstName() {
+    // Arrange
+    Long userId = 1L;
+
+    User user = new User(
+            userId,
+            "Badr",
+            "Rami",
+            "badr@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.ACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    UpdateUserRequest request = new UpdateUserRequest(
+            null,
+            "Amrani",
+            "mohamed@example.com",
+            "0698765432"
+    );
+
+    when(userDAO.findById(userId)).thenReturn(user);
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.updateUser(userId, request)
+    );
+
+    // Verify
+    verify(userDAO).findById(userId);
+
+    verify(userDAO, never())
+            .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+    verify(userDAO, never()).update(any(User.class));
 }
 }
