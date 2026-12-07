@@ -21,8 +21,8 @@ private final PasswordEncoder passwordEncoder;
 
 // Constructeur utilisé par l'application
 public UserService() {
-<span class="nc" id="L24">    this(new UserDAO());</span>
-<span class="nc" id="L25">}</span>
+<span class="fc" id="L24">    this(new UserDAO());</span>
+<span class="fc" id="L25">}</span>
 
 // Constructeur utilisé notamment pour les tests
 <span class="fc" id="L28">public UserService(UserDAO userDAO) {</span>
@@ -54,13 +54,13 @@ public UserService() {
         String password,String phone) {
 
         // 1. Vérifier les champs obligatoires
-<span class="pc bpc" id="L57" title="3 of 6 branches missed.">        if (firstName == null || firstName.isBlank()</span>
-<span class="pc bpc" id="L58" title="2 of 4 branches missed.">                || lastName == null || lastName.isBlank()</span>
-<span class="pc bpc" id="L59" title="2 of 4 branches missed.">                || email == null || email.isBlank()</span>
-<span class="pc bpc" id="L60" title="2 of 4 branches missed.">                || password == null || password.isBlank()</span>
-<span class="pc bpc" id="L61" title="1 of 2 branches missed.">                || phone == null || phone.isBlank()) {</span>
+<span class="fc bfc" id="L57" title="All 6 branches covered.">        if (firstName == null || firstName.isBlank()</span>
+<span class="fc bfc" id="L58" title="All 4 branches covered.">                || lastName == null || lastName.isBlank()</span>
+<span class="fc bfc" id="L59" title="All 4 branches covered.">                || email == null || email.isBlank()</span>
+<span class="fc bfc" id="L60" title="All 4 branches covered.">                || password == null || password.isBlank()</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                || phone == null || phone.isBlank()) {</span>
 
-<span class="nc" id="L63">            throw new IllegalArgumentException(</span>
+<span class="fc" id="L63">            throw new IllegalArgumentException(</span>
                     &quot;Tous les champs sont obligatoires.&quot;
             );
         }
@@ -153,35 +153,35 @@ public UserResponse updateUser(Long id, UpdateUserRequest request) {
     }
 
     // 1. Vérifier le prénom
-<span class="pc bpc" id="L156" title="1 of 4 branches missed.">    if (request.getFirstName() == null || request.getFirstName().isBlank()) {</span>
+<span class="fc bfc" id="L156" title="All 4 branches covered.">    if (request.getFirstName() == null || request.getFirstName().isBlank()) {</span>
 <span class="fc" id="L157">        throw new IllegalArgumentException(&quot;Le prénom est obligatoire.&quot;);</span>
     }
 
     // 2. Vérifier le nom
-<span class="pc bpc" id="L161" title="2 of 4 branches missed.">    if (request.getLastName() == null || request.getLastName().isBlank()) {</span>
-<span class="nc" id="L162">        throw new IllegalArgumentException(&quot;Le nom est obligatoire.&quot;);</span>
+<span class="fc bfc" id="L161" title="All 4 branches covered.">    if (request.getLastName() == null || request.getLastName().isBlank()) {</span>
+<span class="fc" id="L162">        throw new IllegalArgumentException(&quot;Le nom est obligatoire.&quot;);</span>
     }
 
     // 3. Vérifier l'email
-<span class="pc bpc" id="L166" title="2 of 4 branches missed.">    if (request.getEmail() == null || request.getEmail().isBlank()) {</span>
-<span class="nc" id="L167">        throw new IllegalArgumentException(&quot;L'email est obligatoire.&quot;);</span>
+<span class="fc bfc" id="L166" title="All 4 branches covered.">    if (request.getEmail() == null || request.getEmail().isBlank()) {</span>
+<span class="fc" id="L167">        throw new IllegalArgumentException(&quot;L'email est obligatoire.&quot;);</span>
     }
 
     // 4. Vérifier le format de l'email
 <span class="fc" id="L171">    String emailRegex = &quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$&quot;;</span>
 
-<span class="pc bpc" id="L173" title="1 of 2 branches missed.">    if (!Pattern.matches(emailRegex, request.getEmail())) {</span>
-<span class="nc" id="L174">        throw new IllegalArgumentException(&quot;Format d'email invalide.&quot;);</span>
+<span class="fc bfc" id="L173" title="All 2 branches covered.">    if (!Pattern.matches(emailRegex, request.getEmail())) {</span>
+<span class="fc" id="L174">        throw new IllegalArgumentException(&quot;Format d'email invalide.&quot;);</span>
     }
 
     // 5. Vérifier si l'email appartient à un autre utilisateur
-<span class="pc bpc" id="L178" title="1 of 2 branches missed.">    if (emailExistsForAnotherUser(request.getEmail(), id)) {</span>
-<span class="nc" id="L179">        throw new IllegalArgumentException(&quot;Cette adresse email est déjà utilisée.&quot;);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">    if (emailExistsForAnotherUser(request.getEmail(), id)) {</span>
+<span class="fc" id="L179">        throw new IllegalArgumentException(&quot;Cette adresse email est déjà utilisée.&quot;);</span>
     }
 
     // 6. Vérifier le téléphone
-<span class="pc bpc" id="L183" title="2 of 4 branches missed.">    if (request.getPhone() == null || request.getPhone().isBlank()) {</span>
-<span class="nc" id="L184">        throw new IllegalArgumentException(&quot;Le numéro de téléphone est obligatoire.&quot;);</span>
+<span class="fc bfc" id="L183" title="All 4 branches covered.">    if (request.getPhone() == null || request.getPhone().isBlank()) {</span>
+<span class="fc" id="L184">        throw new IllegalArgumentException(&quot;Le numéro de téléphone est obligatoire.&quot;);</span>
     }
 
 <span class="fc" id="L187">    user.setFirstName(request.getFirstName().trim());</span>
@@ -191,8 +191,8 @@ public UserResponse updateUser(Long id, UpdateUserRequest request) {
 <span class="fc" id="L191">    user.setUpdatedAt(LocalDateTime.now());</span>
 
     // 7. Modifier les propriétés autorisées
-<span class="pc bpc" id="L194" title="1 of 2 branches missed.">    if (!userDAO.update(user)) {</span>
-<span class="nc" id="L195">        throw new IllegalArgumentException(&quot;Échec de la mise à jour de l'utilisateur.&quot;);</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">    if (!userDAO.update(user)) {</span>
+<span class="fc" id="L195">        throw new IllegalArgumentException(&quot;Échec de la mise à jour de l'utilisateur.&quot;);</span>
     }
 
 <span class="fc" id="L198">    return toUserResponse(user);</span>
@@ -227,9 +227,9 @@ public void deactivateUser(Long id) {
     }
 <span class="fc" id="L228">}</span>
 public void activateUser(String email, String password) {
-<span class="pc bpc" id="L230" title="3 of 6 branches missed.">    if (email == null || email.isBlank()</span>
-<span class="pc bpc" id="L231" title="1 of 2 branches missed.">        || password == null || password.isEmpty()) {</span>
-<span class="nc" id="L232">        throw new IllegalArgumentException(</span>
+<span class="fc bfc" id="L230" title="All 6 branches covered.">    if (email == null || email.isBlank()</span>
+<span class="fc bfc" id="L231" title="All 2 branches covered.">        || password == null || password.isEmpty()) {</span>
+<span class="fc" id="L232">        throw new IllegalArgumentException(</span>
             &quot;Email ou mot de passe incorrect.&quot;
         );
     }
@@ -258,12 +258,12 @@ public void activateUser(String email, String password) {
 <span class="fc" id="L258">    user.setStatus(UserStatus.ACTIVE);</span>
 <span class="fc" id="L259">    user.setUpdatedAt(LocalDateTime.now());</span>
 
-<span class="pc bpc" id="L261" title="1 of 2 branches missed.">    if (!userDAO.updateStatus(</span>
+<span class="fc bfc" id="L261" title="All 2 branches covered.">    if (!userDAO.updateStatus(</span>
 <span class="fc" id="L262">            user.getId(),</span>
 <span class="fc" id="L263">            user.getStatus(),</span>
 <span class="fc" id="L264">            user.getUpdatedAt()</span>
     )) {
-<span class="nc" id="L266">        throw new IllegalArgumentException(</span>
+<span class="fc" id="L266">        throw new IllegalArgumentException(</span>
             &quot;Échec de la réactivation du compte.&quot;
         );
     }

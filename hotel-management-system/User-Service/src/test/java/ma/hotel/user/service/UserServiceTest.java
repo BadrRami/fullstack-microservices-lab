@@ -22,8 +22,9 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import ma.hotel.user.model.Role;
 import ma.hotel.user.model.UserStatus;
-import java.time.LocalDateTime;
+import ma.hotel.user.security.PasswordEncoder;
 
+import java.time.LocalDateTime;
 @ExtendWith(MockitoExtension.class) // Active l'intégration Mockito avec JUnit 5.
 class UserServiceTest {
 
@@ -31,6 +32,7 @@ class UserServiceTest {
     private UserDAO userDAO; // Crée un faux UserDAO.
 
     private UserService userService;
+    private PasswordEncoder passwordEncoder = new PasswordEncoder();
 
     @BeforeEach
     void setUp() { // JUnit exécute setUp() avant chaque méthode de test.
@@ -662,4 +664,666 @@ void shouldRejectNullFirstName() {
 
     verify(userDAO, never()).update(any(User.class));
 }
+@Test 
+void shouldRejectBlankFirstName(){
+        
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "   ", // FirstName with only spaces
+                "Amrani",
+                "mohamed@example.com",
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectNullLastName(){
+        
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                null, // LastName is null
+                "mohamed@example.com",
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectBlankLastName(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                "   ", // LastName with only spaces
+                "mohamed@example.com",
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test
+void shouldRejectNullEmail(){
+        
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                null, // Email is null
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                "Rami",
+                null, // Email is null
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectBlankEmail(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "   ", // Email with only spaces
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                "Rami",
+                "   ", // Email with only spaces
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectInvalidEmailFormat(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "invalid-email", // Invalid email format
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                "Rami",
+                "invalid-email", // Invalid email format
+                "0698765432"
+        );
+
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+
+        // Verify
+        verify(userDAO).findById(userId);
+
+        verify(userDAO, never())
+                .existsByEmailAndIdNot(any(String.class), any(Long.class));
+
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test
+void shouldRejectNullPhone() {
+    // Arrange
+    Long userId = 1L;
+
+    User user = new User(
+            userId,
+            "Badr",
+            "Rami",
+            "badr.rami@example.com",
+            "hashedPassword",
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.ACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    UpdateUserRequest request = new UpdateUserRequest(
+            "Badr",
+            "Rami",
+            "badr.rami@example.com",
+            null
+    );
+
+    when(userDAO.findById(userId)).thenReturn(user);
+
+    when(userDAO.existsByEmailAndIdNot(request.getEmail(), userId))
+            .thenReturn(false);
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.updateUser(userId, request)
+    );
+
+    // Verify
+    verify(userDAO).findById(userId);
+
+    verify(userDAO).existsByEmailAndIdNot(request.getEmail(), userId);
+
+    verify(userDAO, never()).update(any(User.class));
+}
+@Test 
+void shouldRejectBlankPhone(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr.rami@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+        UpdateUserRequest request = new UpdateUserRequest(
+            "Badr",
+            "Rami",
+            "badr.rami@example.com",
+                "   " // Phone with only spaces
+
+        );
+        
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        when(userDAO.existsByEmailAndIdNot(request.getEmail(), userId))
+                .thenReturn(false);
+        
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+        // Verify
+        verify(userDAO).findById(userId);
+        verify(userDAO).existsByEmailAndIdNot(request.getEmail(), userId);
+        verify(userDAO, never()).update(any(User.class));
+
+}
+@Test 
+void shouldRejectUpdateWhenDAOFails(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr.rami@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+        UpdateUserRequest request = new UpdateUserRequest(
+            "Badr",
+            "Rami",
+            "badr.rami@example.com",
+            "0612345678"
+        );
+        
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        when(userDAO.existsByEmailAndIdNot(request.getEmail(), userId))
+                .thenReturn(false);
+        
+        when(userDAO.update(user)).thenReturn(false);
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+        // Verify
+        verify(userDAO).findById(userId);
+        verify(userDAO).existsByEmailAndIdNot(request.getEmail(), userId);
+        verify(userDAO).update(user);
+
+}
+@Test 
+void shouldRejectDuplicateEmailWhenUpdating(){
+        // Arrange
+        Long userId = 1L;
+
+        User user = new User(
+                userId,
+                "Badr",
+                "Rami",
+                "badr.rami@example.com",
+                "hashedPassword",
+                "0612345678",
+                Role.CLIENT,
+                UserStatus.ACTIVE,
+                LocalDateTime.now(),
+                null
+        );
+        UpdateUserRequest request = new UpdateUserRequest(
+                "Badr",
+                "Rami",
+                "mohamed@example.com",
+                "0612345678"
+        );
+        
+        when(userDAO.findById(userId)).thenReturn(user);
+
+        when(userDAO.existsByEmailAndIdNot(request.getEmail(), userId))
+                .thenReturn(true);
+        
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.updateUser(userId, request)
+        );
+        // Verify
+        verify(userDAO).findById(userId);
+        verify(userDAO).existsByEmailAndIdNot(request.getEmail(), userId);
+        verify(userDAO, never()).update(any(User.class));
+}
+@Test
+void shouldRejectNullEmailWhenActivating() {
+    // Arrange
+    String email = null;
+    String password = "password123";
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.activateUser(email, password)
+    );
+
+    // Verify
+    verifyNoInteractions(userDAO);
+}
+@Test 
+void shouldRejectBlankEmailWhenActivating(){
+        // Arrange
+        String email = "   "; // Email with only spaces
+        String password = "password123";
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.activateUser(email, password)
+        );
+
+        // Verify
+        verifyNoInteractions(userDAO);
+}
+@Test 
+void shouldRejectNullPasswordWhenActivating(){
+        // Arrange
+        String email = "badr.rami@example.com";
+        String password = null;
+
+        // Act & Assert
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> userService.activateUser(email, password)
+        );
+
+        // Verify
+        verifyNoInteractions(userDAO);
+}
+@Test
+void shouldRejectEmptyPasswordWhenActivating() {
+    // Arrange
+    String email = "badr.rami@example.com";
+    String password = "";
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.activateUser(email, password)
+    );
+
+    // Verify
+    verifyNoInteractions(userDAO);
+}
+@Test
+void shouldRejectUpdateStatusWhenDAOFails() {
+    // Arrange
+    String email = "badr.rami@example.com";
+    String password = "password123";
+
+    User user = new User(
+            1L,
+            "Badr",
+            "Rami",
+            email,
+            passwordEncoder.encode("password123"),
+            "0612345678",
+            Role.CLIENT,
+            UserStatus.INACTIVE,
+            LocalDateTime.now(),
+            null
+    );
+
+    when(userDAO.findByEmail(email)).thenReturn(user);
+
+    when(userDAO.updateStatus(
+            eq(user.getId()),
+            eq(UserStatus.ACTIVE),
+            any(LocalDateTime.class)
+    )).thenReturn(false);
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.activateUser(email, password)
+    );
+
+    // Verify
+    verify(userDAO).findByEmail(email);
+    verify(userDAO).updateStatus(
+            eq(user.getId()),
+            eq(UserStatus.ACTIVE),
+            any(LocalDateTime.class)
+    );
+}
+@Test
+void shouldCreateUserServiceSuccessfully() {
+    // Arrange & Act
+    UserService service = new UserService();
+
+    // Assert
+    assertNotNull(service);
+}
+@Test
+void shouldRejectNullFirstNameWhenRegistering() {
+    // Arrange
+    String firstName = null;
+    String lastName = "Rami";
+    String email = "badr@example.com";
+    String password = "password123";
+    String phone = "0612345678";
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    firstName,
+                    lastName,
+                    email,
+                    password,
+                    phone
+            )
+    );
+
+    // Verify
+    verifyNoInteractions(userDAO);
+}
+@Test
+void shouldRejectBlankFirstNameWhenRegistering() {
+    // Arrange
+    String firstName = "   ";
+    String lastName = "Rami";
+    String email = "badr@example.com";
+    String password = "password123";
+    String phone = "0612345678";
+
+    // Act & Assert
+    assertThrows(
+            IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    firstName,
+                    lastName,
+                    email,
+                    password,
+                    phone
+            )
+    );
+
+    // Verify
+    verifyNoInteractions(userDAO);
+}
+
+// @Test
+// void shouldRejectBlankFirstNameWhenRegistering() {
+//     assertThrows(IllegalArgumentException.class,
+//             () -> userService.registerUser(
+//                     "   ", "Rami", "badr@example.com",
+//                     "password123", "0612345678"));
+
+//     verifyNoInteractions(userDAO);
+// }
+
+@Test
+void shouldRejectNullLastNameWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", null, "badr@example.com",
+                    "password123", "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectBlankLastNameWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "   ", "badr@example.com",
+                    "password123", "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectNullEmailWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", null,
+                    "password123", "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectBlankEmailWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", "   ",
+                    "password123", "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectNullPasswordWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", "badr@example.com",
+                    null, "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectBlankPasswordWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", "badr@example.com",
+                    "   ", "0612345678"));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectNullPhoneWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", "badr@example.com",
+                    "password123", null));
+
+    verifyNoInteractions(userDAO);
+}
+
+@Test
+void shouldRejectBlankPhoneWhenRegistering() {
+    assertThrows(IllegalArgumentException.class,
+            () -> userService.registerUser(
+                    "Badr", "Rami", "badr@example.com",
+                    "password123", "   "));
+
+    verifyNoInteractions(userDAO);
+}
+
 }
