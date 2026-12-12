@@ -28,22 +28,22 @@ import java.sql.SQLException;
 <span class="nc" id="L28">public class DatabaseConnection {</span>
 
     private static final String USER = &quot;postgres&quot;;
-<span class="nc" id="L31">    private static final String PASSWORD = System.getenv(&quot;DB_PASSWORD&quot;);</span>
+<span class="fc" id="L31">    private static final String PASSWORD = System.getenv(&quot;DB_PASSWORD&quot;);</span>
 
     public static Connection getConnection() throws SQLException {
 
-<span class="nc" id="L35">        String url = System.getProperty(</span>
-                &quot;db.url&quot;,
-                &quot;jdbc:postgresql://localhost:5432/user_db&quot;
+<span class="fc" id="L35">        String url = System.getProperty(</span>
+<span class="fc" id="L36">                &quot;db.url&quot;,</span>
+<span class="fc" id="L37">                &quot;jdbc:postgresql://localhost:5432/user_db&quot;</span>
         );
 
-<span class="nc bnc" id="L40" title="All 2 branches missed.">        if (PASSWORD == null) {</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (PASSWORD == null) {</span>
 <span class="nc" id="L41">            throw new IllegalStateException(</span>
-                    &quot;La variable d'environnement DB_PASSWORD n'est pas configurée.&quot;
+<span class="nc" id="L42">                    &quot;La variable d'environnement DB_PASSWORD n'est pas configurée.&quot;</span>
             );
         }
 
-<span class="nc" id="L46">        return DriverManager.getConnection(url, USER, PASSWORD);</span>
+<span class="fc" id="L46">        return DriverManager.getConnection(url, USER, PASSWORD);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
