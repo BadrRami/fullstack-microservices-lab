@@ -1,0 +1,225 @@
+# Documentation de JaCoCo – User-Service
+
+## 1. Introduction
+
+**JaCoCo (Java Code Coverage)** est un outil open source utilisé dans les projets Java pour mesurer la couverture du code par les tests automatisés.
+
+Il permet de déterminer quelles parties du code source ont été exécutées pendant l'exécution des tests unitaires.
+
+L'objectif est d'identifier les parties du code qui ne sont pas encore testées et d'améliorer progressivement la qualité des tests.
+
+Dans notre projet `hotel-management-system`, JaCoCo a été intégré au microservice **User-Service** afin de mesurer la couverture des tests unitaires de la classe `UserService`.
+
+## 2. Pourquoi utiliser JaCoCo ?
+
+JaCoCo nous permet de :
+
+- Mesurer le pourcentage de code exécuté par les tests.
+- Identifier les instructions qui ne sont pas couvertes.
+- Identifier les branches conditionnelles non testées.
+- Repérer les méthodes et les lignes qui nécessitent davantage de tests.
+- Évaluer la qualité et la complétude des tests unitaires.
+
+**Important :** une couverture de 100 % ne garantit pas l'absence de bugs. Elle signifie que toutes les instructions et branches mesurées ont été exécutées pendant les tests.
+
+## 3. Installation et configuration
+
+Dans notre projet, nous utilisons Maven comme outil de gestion et de construction.
+
+JaCoCo est ajouté dans le fichier `pom.xml`, à l'intérieur de la section `<build><plugins>`.
+
+### Configuration utilisée
+
+```xml
+<plugin>
+    <groupId>org.jacoco</groupId>
+    <artifactId>jacoco-maven-plugin</artifactId>
+    <version>0.8.16</version>
+
+    <executions>
+        <execution>
+            <goals>
+                <goal>prepare-agent</goal>
+            </goals>
+        </execution>
+
+        <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals>
+                <goal>report</goal>
+            </goals>
+        </execution>
+    </executions>
+</plugin>
+```
+
+### Explication de la configuration
+
+**`jacoco-maven-plugin`**
+
+C'est le plugin Maven qui permet d'intégrer JaCoCo au cycle de construction du projet.
+
+**`prepare-agent`**
+
+Cette étape prépare l'agent JaCoCo afin qu'il puisse collecter les informations de couverture pendant l'exécution des tests.
+
+**`report`**
+
+Cette étape génère le rapport de couverture à partir des données collectées.
+
+**`<phase>test</phase>`**
+
+Elle indique que la génération du rapport est associée à la phase `test` de Maven.
+
+## 4. Génération du rapport
+
+Pour exécuter les tests et générer le rapport JaCoCo, il suffit d'ouvrir un terminal dans le dossier du microservice `User-Service` et d'exécuter :
+
+```bash
+mvn clean test
+```
+
+Cette commande réalise les opérations suivantes :
+
+1. `clean` : supprime les anciens fichiers générés.
+2. `test` : compile et exécute les tests automatisés.
+3. JaCoCo collecte les données de couverture.
+4. Le plugin génère le rapport HTML.
+
+### Emplacement du rapport
+
+Après l'exécution de la commande, le rapport est disponible dans :
+
+```text
+target/site/jacoco/index.html
+```
+
+Il suffit d'ouvrir ce fichier dans un navigateur pour consulter les résultats.
+
+Les données brutes de couverture sont également enregistrées dans :
+
+```text
+target/jacoco.exec
+```
+
+## 5. Les principaux indicateurs de JaCoCo
+
+JaCoCo fournit plusieurs indicateurs permettant d'évaluer la couverture des tests.
+
+### 5.1 Instruction Coverage
+
+La couverture des instructions mesure le nombre d'instructions du bytecode Java exécutées pendant les tests.
+
+Exemple :
+
+```java
+public String getStatus(boolean active) {
+    if (active) {
+        return "ACTIVE";
+    }
+
+    return "INACTIVE";
+}
+```
+
+Si les tests exécutent uniquement le cas `active = true`, toutes les instructions ne sont pas couvertes.
+
+### 5.2 Branch Coverage
+
+La couverture des branches mesure si les différentes issues des conditions ont été exécutées.
+
+Exemple :
+
+```java
+if (age >= 18) {
+    return "Majeur";
+} else {
+    return "Mineur";
+}
+```
+
+Il existe deux branches :
+
+- Condition vraie : `age >= 18`.
+- Condition fausse : `age < 18`.
+
+Pour couvrir les deux branches, il faut tester les deux situations.
+
+### 5.3 Line Coverage
+
+Cet indicateur mesure le nombre de lignes de code exécutées pendant les tests.
+
+Une ligne peut contenir plusieurs instructions. C'est pourquoi la couverture des lignes et celle des instructions peuvent être différentes.
+
+### 5.4 Method Coverage
+
+Cet indicateur mesure le nombre de méthodes exécutées au moins une fois pendant les tests.
+
+### 5.5 Complexity
+
+La complexité cyclomatique représente le nombre de chemins indépendants dans le code.
+
+Elle permet notamment d'identifier les méthodes qui comportent plusieurs conditions et qui peuvent nécessiter davantage de scénarios de test.
+
+## 6. Interprétation des couleurs dans le rapport HTML
+
+Dans le rapport détaillé, JaCoCo utilise des couleurs pour faciliter l'identification des parties couvertes.
+
+- **Vert :** instructions couvertes par les tests.
+- **Rouge :** instructions non couvertes.
+- **Jaune :** couverture partielle, notamment lorsqu'une condition ou une branche n'a pas été exécutée.
+
+Ces couleurs permettent de repérer rapidement les zones à améliorer.
+
+## 7. Utilisation de JaCoCo dans User-Service
+
+Dans notre microservice `User-Service`, JaCoCo a été utilisé pour vérifier la couverture des tests unitaires de la classe `UserService`.
+
+Les principales méthodes testées sont :
+
+- `registerUser()` : inscription d'un nouvel utilisateur.
+- `updateUser()` : modification des informations d'un utilisateur.
+- `activateUser()` : réactivation d'un compte.
+- `deactivateUser()` : désactivation d'un compte.
+- `getUserById()` : récupération d'un utilisateur par son identifiant.
+- `getAllUsers()` : récupération de la liste des utilisateurs.
+
+Les tests ont également couvert les méthodes utilitaires, les conversions et les constructeurs.
+
+### Résultat final obtenu
+
+Après plusieurs améliorations des tests unitaires, nous avons obtenu les résultats suivants :
+
+| Indicateur | Résultat |
+|---|---:|
+| Couverture des instructions | 100 % |
+| Couverture des branches | 100 % |
+| Lignes manquées | 0 |
+| Méthodes manquées | 0 |
+| Instructions manquées | 0 |
+| Branches manquées | 0 |
+
+Ces résultats confirment que toutes les instructions et toutes les branches mesurées dans `UserService` ont été exécutées pendant les tests unitaires.
+
+## 8. Bonnes pratiques
+
+Pour utiliser efficacement JaCoCo, il est recommandé de :
+
+1. Exécuter les tests après chaque modification importante.
+2. Consulter régulièrement le rapport HTML.
+3. Tester les cas nominaux et les cas d'erreur.
+4. Tester les valeurs nulles, les chaînes vides et les données invalides lorsque cela est pertinent.
+5. Couvrir les différentes issues des conditions.
+6. Ne pas écrire des tests uniquement pour augmenter le pourcentage de couverture.
+7. Vérifier également les assertions et les comportements réellement attendus.
+
+## 9. Conclusion
+
+JaCoCo est un outil complémentaire aux frameworks de tests unitaires comme JUnit 5 et Mockito.
+
+JUnit 5 permet d'écrire et d'exécuter les tests, Mockito permet de simuler les dépendances et de vérifier les interactions, tandis que JaCoCo mesure la couverture du code par ces tests.
+
+Son intégration dans le microservice `User-Service` nous a permis d'améliorer progressivement les tests jusqu'à atteindre une couverture de 100 % des instructions et des branches.
+
+Cette étape constitue une base solide avant de passer aux tests d'intégration du microservice.

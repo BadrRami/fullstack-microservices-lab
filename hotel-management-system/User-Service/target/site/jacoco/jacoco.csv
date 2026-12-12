@@ -13,4 +13,4 @@ user-service,ma.hotel.user.service,UserService,0,446,0,82,0,107,0,53,0,12
 user-service,ma.hotel.user,UserDAOTest,27,0,2,0,8,0,3,0,2,0
 user-service,ma.hotel.user,Main,23,0,0,0,6,0,2,0,2,0
 user-service,ma.hotel.user,DatabaseConnectionTest,23,0,2,0,11,0,3,0,2,0
-user-service,ma.hotel.user.config,DatabaseConnection,8,0,0,0,2,0,2,0,2,0
+user-service,ma.hotel.user.config,DatabaseConnection,23,0,2,0,6,0,4,0,3,0
