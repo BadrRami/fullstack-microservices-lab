@@ -33,13 +33,13 @@ import java.sql.SQLException;
     public static Connection getConnection() throws SQLException {
 
 <span class="fc" id="L35">        String url = System.getProperty(</span>
-<span class="fc" id="L36">                &quot;db.url&quot;,</span>
-<span class="fc" id="L37">                &quot;jdbc:postgresql://localhost:5432/user_db&quot;</span>
+                &quot;db.url&quot;,
+                &quot;jdbc:postgresql://localhost:5432/user_db&quot;
         );
 
 <span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (PASSWORD == null) {</span>
 <span class="nc" id="L41">            throw new IllegalStateException(</span>
-<span class="nc" id="L42">                    &quot;La variable d'environnement DB_PASSWORD n'est pas configurée.&quot;</span>
+                    &quot;La variable d'environnement DB_PASSWORD n'est pas configurée.&quot;
             );
         }
 

@@ -13,10 +13,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import ma.hotel.user.model.Role;
-<span class="nc" id="L16">public class UserDAO {</span>
+<span class="fc" id="L16">public class UserDAO {</span>
     public void save(User user) {
 
-<span class="nc" id="L19">        String sql = &quot;&quot;&quot;</span>
+<span class="fc" id="L19">        String sql = &quot;&quot;&quot;</span>
                 INSERT INTO users (
                     first_name,
                     last_name,
@@ -31,24 +31,24 @@ import ma.hotel.user.model.Role;
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 &quot;&quot;&quot;;
 
-<span class="nc" id="L34">        try (Connection connection = DatabaseConnection.getConnection(); // Ouvre une connexion avec PostgreSQL.</span>
-<span class="nc" id="L35">            PreparedStatement statement =</span>
-<span class="nc" id="L36">        connection.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS);) { // Prépare la requête SQL et retourne les clés générées.</span>
+<span class="fc" id="L34">        try (Connection connection = DatabaseConnection.getConnection(); // Ouvre une connexion avec PostgreSQL.</span>
+<span class="fc" id="L35">            PreparedStatement statement =</span>
+<span class="fc" id="L36">        connection.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS);) { // Prépare la requête SQL et retourne les clés générées.</span>
 
-<span class="nc" id="L38">            statement.setString(1, user.getFirstName());  // Affecte une valeur de type String.</span>
-<span class="nc" id="L39">            statement.setString(2, user.getLastName());</span>
-<span class="nc" id="L40">            statement.setString(3, user.getEmail());</span>
-<span class="nc" id="L41">            statement.setString(4, user.getPassword());</span>
-<span class="nc" id="L42">            statement.setString(5, user.getPhone());</span>
-<span class="nc" id="L43">            statement.setString(6, user.getRole().name()); // Notre Role est un enum Java. La méthode .name() récupère sa valeur sous forme de texte, par exemple CLIENT.</span>
-<span class="nc" id="L44">            statement.setString(7, user.getStatus().name());</span>
-<span class="nc" id="L45">            statement.setObject(8, user.getCreatedAt()); // Transmet ici les dates Java.</span>
-<span class="nc" id="L46">            statement.setObject(9, user.getUpdatedAt());</span>
+<span class="fc" id="L38">            statement.setString(1, user.getFirstName());  // Affecte une valeur de type String.</span>
+<span class="fc" id="L39">            statement.setString(2, user.getLastName());</span>
+<span class="fc" id="L40">            statement.setString(3, user.getEmail());</span>
+<span class="fc" id="L41">            statement.setString(4, user.getPassword());</span>
+<span class="fc" id="L42">            statement.setString(5, user.getPhone());</span>
+<span class="fc" id="L43">            statement.setString(6, user.getRole().name()); // Notre Role est un enum Java. La méthode .name() récupère sa valeur sous forme de texte, par exemple CLIENT.</span>
+<span class="fc" id="L44">            statement.setString(7, user.getStatus().name());</span>
+<span class="fc" id="L45">            statement.setObject(8, user.getCreatedAt()); // Transmet ici les dates Java.</span>
+<span class="fc" id="L46">            statement.setObject(9, user.getUpdatedAt());</span>
 
-<span class="nc" id="L48">            statement.executeUpdate(); // 	Exécute l'insertion dans la base.</span>
-<span class="nc" id="L49">            try (ResultSet resultSet = statement.getGeneratedKeys()) {</span>
-<span class="nc bnc" id="L50" title="All 2 branches missed.">                if (resultSet.next()) {</span>
-<span class="nc" id="L51">                    user.setId(resultSet.getLong(1));</span>
+<span class="fc" id="L48">            statement.executeUpdate(); // 	Exécute l'insertion dans la base.</span>
+<span class="fc" id="L49">            try (ResultSet resultSet = statement.getGeneratedKeys()) {</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">                if (resultSet.next()) {</span>
+<span class="fc" id="L51">                    user.setId(resultSet.getLong(1));</span>
                 }
             }
             //getGeneratedKeys():  Récupère les clés générées
@@ -57,8 +57,8 @@ import ma.hotel.user.model.Role;
 
 <span class="nc" id="L58">        } catch (SQLException e) {</span>
 <span class="nc" id="L59">            throw new RuntimeException(&quot;Erreur lors de l'enregistrement de l'utilisateur.&quot;, e);</span>
-        }
-<span class="nc" id="L61">    }</span>
+<span class="fc" id="L60">        }</span>
+<span class="fc" id="L61">    }</span>
 
     public List&lt;User&gt; findAll() {
 <span class="nc" id="L64">        List&lt;User&gt; users = new ArrayList&lt;&gt;();</span>
@@ -87,11 +87,11 @@ import ma.hotel.user.model.Role;
 <span class="nc" id="L87">                user.setUpdatedAt(resultSet.getObject(&quot;updated_at&quot;, LocalDateTime.class));</span>
 
 <span class="nc" id="L89">                users.add(user);</span>
-            }
+<span class="nc" id="L90">            }</span>
 
 <span class="nc" id="L92">        } catch (SQLException e) {</span>
 <span class="nc" id="L93">            throw new RuntimeException(&quot;Erreur lors de la récupération des utilisateurs.&quot;, e);</span>
-        }
+<span class="nc" id="L94">        }</span>
 
 <span class="nc" id="L96">        return users;</span>
     }
@@ -122,13 +122,13 @@ import ma.hotel.user.model.Role;
 
 <span class="nc" id="L123">                    return user;</span>
                 }
-            }
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            }</span>
 
-<span class="nc bnc" id="L127" title="All 2 branches missed.">        } catch (SQLException e) {</span>
+<span class="nc bnc" id="L127" title="All 4 branches missed.">        } catch (SQLException e) {</span>
 <span class="nc" id="L128">            throw new RuntimeException(</span>
-<span class="nc" id="L129">                    &quot;Erreur lors de la récupération de l'utilisateur par ID.&quot;, e</span>
+                    &quot;Erreur lors de la récupération de l'utilisateur par ID.&quot;, e
             );
-        }
+<span class="nc" id="L131">        }</span>
 
 <span class="nc" id="L133">        return null;</span>
     }
@@ -158,10 +158,10 @@ import ma.hotel.user.model.Role;
 <span class="nc" id="L158">                return true;</span>
             }
 
-<span class="nc bnc" id="L161" title="All 2 branches missed.">        }catch(SQLException e){</span>
+<span class="nc bnc" id="L161" title="All 4 branches missed.">        }catch(SQLException e){</span>
 <span class="nc" id="L162">            throw new RuntimeException(&quot;Erreur lors de la mise à jour de l'utilisateur.&quot;, e);</span>
 
-        }
+<span class="nc" id="L164">        }</span>
 <span class="nc" id="L165">        return false;</span>
     }
 
@@ -180,7 +180,7 @@ import ma.hotel.user.model.Role;
 
 <span class="nc" id="L181">        } catch (SQLException e) {</span>
 <span class="nc" id="L182">            throw new RuntimeException(</span>
-<span class="nc" id="L183">                    &quot;Erreur lors de la désactivation de l'utilisateur.&quot;, e</span>
+                    &quot;Erreur lors de la désactivation de l'utilisateur.&quot;, e
             );
         }
     }
@@ -203,13 +203,13 @@ import ma.hotel.user.model.Role;
 <span class="nc bnc" id="L203" title="All 2 branches missed.">                if (resultSet.next()) {</span>
 <span class="nc" id="L204">                    return resultSet.getBoolean(1);</span>
                 }
-            }
+<span class="nc bnc" id="L206" title="All 2 branches missed.">            }</span>
 
-<span class="nc bnc" id="L208" title="All 2 branches missed.">        } catch (SQLException e) {</span>
+<span class="nc bnc" id="L208" title="All 4 branches missed.">        } catch (SQLException e) {</span>
 <span class="nc" id="L209">            throw new RuntimeException(</span>
-<span class="nc" id="L210">                    &quot;Erreur lors de la vérification de l'existence de l'email.&quot;, e</span>
+                    &quot;Erreur lors de la vérification de l'existence de l'email.&quot;, e
             );
-        }
+<span class="nc" id="L212">        }</span>
 
 <span class="nc" id="L214">        return false;</span>
     }
@@ -233,13 +233,13 @@ import ma.hotel.user.model.Role;
 <span class="nc bnc" id="L233" title="All 2 branches missed.">                if (resultSet.next()) {</span>
 <span class="nc" id="L234">                    return resultSet.getBoolean(1);</span>
                 }
-            }
+<span class="nc bnc" id="L236" title="All 2 branches missed.">            }</span>
 
-<span class="nc bnc" id="L238" title="All 2 branches missed.">        } catch (SQLException e) {</span>
+<span class="nc bnc" id="L238" title="All 4 branches missed.">        } catch (SQLException e) {</span>
 <span class="nc" id="L239">            throw new RuntimeException(</span>
-<span class="nc" id="L240">                    &quot;Erreur lors de la vérification de l'existence de l'email.&quot;, e</span>
+                    &quot;Erreur lors de la vérification de l'existence de l'email.&quot;, e
             );
-        }
+<span class="nc" id="L242">        }</span>
 
 <span class="nc" id="L244">        return false;</span>
     }
@@ -273,13 +273,13 @@ import ma.hotel.user.model.Role;
 
 <span class="nc" id="L274">                return user;</span>
             }
-        }
+<span class="nc bnc" id="L276" title="All 2 branches missed.">        }</span>
 
-<span class="nc bnc" id="L278" title="All 2 branches missed.">    } catch (SQLException e) {</span>
+<span class="nc bnc" id="L278" title="All 4 branches missed.">    } catch (SQLException e) {</span>
 <span class="nc" id="L279">        throw new RuntimeException(</span>
-<span class="nc" id="L280">                &quot;Erreur lors de la récupération de l'utilisateur par email.&quot;, e</span>
+                &quot;Erreur lors de la récupération de l'utilisateur par email.&quot;, e
         );
-    }
+<span class="nc" id="L282">    }</span>
 
 <span class="nc" id="L284">    return null;</span>
 }
@@ -304,7 +304,7 @@ public boolean updateStatus(Long id, UserStatus status, LocalDateTime updatedAt)
 
 <span class="nc" id="L305">    } catch (SQLException e) {</span>
 <span class="nc" id="L306">        throw new RuntimeException(</span>
-<span class="nc" id="L307">                &quot;Erreur lors de la mise à jour du statut de l'utilisateur.&quot;, e</span>
+                &quot;Erreur lors de la mise à jour du statut de l'utilisateur.&quot;, e
         );
     }
 }
